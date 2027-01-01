@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>猫耳の子とおさんぽ</title>
+<style>
+:root { --ink: #445e5e; --paper: #fbfcfc; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #dce5e4; color: var(--ink);
+  font: 500 15px/1.5 "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+#message { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; pointer-events: none; }
+#message[hidden] { display: none; }
+#help { position: fixed; left: 20px; right: 120px; top: 16px; margin: 0; pointer-events: none; }
+#help span { display: block; }
+kbd { font: inherit; font-weight: 700; }
+#acts { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; }
+#acts button { min-height: 48px; padding: 8px 18px; white-space: nowrap; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 10px; outline: 2px dashed transparent; outline-offset: -7px; cursor: pointer; touch-action: manipulation; }
+#sound { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+#sound[aria-pressed=false] { background: transparent; border-style: dashed; }
+#sound:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#acts button:hover { outline-color: #a3b8b7; }
+#acts button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+#acts button.on { background: var(--ink); color: var(--paper); outline-color: #a3b8b7; }
+[data-act=crouch] span { display: inline-block; min-width: 4em; }
+#acts kbd { margin-left: 6px; opacity: .7; }
+#pad { display: none; position: fixed; left: 22px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%;
+  border: 2px dashed var(--ink); background: rgb(251 252 252 / .6); touch-action: none; }
+#knob { position: absolute; inset: 34px; border-radius: 50%; background: var(--ink); pointer-events: none; }
+.touch #pad { display: block; }
+.touch #help .keys, .touch #acts kbd { display: none; }
+.touch #acts { left: auto; right: 20px; transform: none; flex-direction: column; }
+html:not(.touch) #help .fingers { display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="猫耳の子の3D画面"></canvas>
+<p id="help">
+  <span class="keys"><kbd>矢印キー</kbd> か <kbd>WASD</kbd> で歩く</span>
+  <span class="keys"><kbd>Shift</kbd> もいっしょに押すと走る</span>
+  <span class="keys">ドラッグで見回す、ホイールで近づく</span>
+  <span class="fingers">左の丸で歩く。大きく倒すと走る</span>
+  <span class="fingers">画面をなぞると見回せる</span>
+  <span>ねこの方を向いてしゃがむと、なでる</span>
+</p>
+<div id="pad" role="img" aria-label="歩くためのスティック"><div id="knob"></div></div>
+<button type="button" id="sound">音 オン</button>
+<div id="acts">
+  <button type="button" data-act="wave">手をふる<kbd>1</kbd></button>
+  <button type="button" data-act="crouch"><span>しゃがむ</span><kbd>2</kbd></button>
+  <button type="button" data-act="bow">おじぎ<kbd>3</kbd></button>
+</div>
+<p id="message">読みこみ中…</p>
+<script>
+{
+  const small = matchMedia('(pointer: coarse), (max-width: 767px)'), root = document.documentElement.classList;
+  const choose = () => root.toggle('touch', navigator.maxTouchPoints > 0 && small.matches);
+  choose(); small.addEventListener('change', choose);
+  addEventListener('pointerdown', (e) => e.pointerType === 'touch' && root.add('touch'), true);
+}
+</script>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
