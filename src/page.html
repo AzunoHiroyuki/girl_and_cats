@@ -16,7 +16,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dce5e4; col
 #help { position: fixed; left: 20px; right: 120px; top: 16px; margin: 0; pointer-events: none; }
 #help span { display: block; }
 kbd { font: inherit; font-weight: 700; }
-#acts { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; }
+#acts { position: fixed; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; pointer-events: none; }
+#acts button { pointer-events: auto; }
 #acts button { min-height: 48px; padding: 8px 18px; white-space: nowrap; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
   border: 2px solid var(--ink); border-radius: 10px; outline: 2px dashed transparent; outline-offset: -7px; cursor: pointer; touch-action: manipulation; }
 #sound { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
@@ -25,14 +26,16 @@ kbd { font: inherit; font-weight: 700; }
 #acts button:hover { outline-color: #a3b8b7; }
 #acts button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #acts button.on { background: var(--ink); color: var(--paper); outline-color: #a3b8b7; }
+[data-act=hold] span { display: inline-block; min-width: 3em; }
 [data-act=crouch] span { display: inline-block; min-width: 4em; }
+#acts button:disabled { opacity: .45; cursor: default; outline-color: transparent; }
 #acts kbd { margin-left: 6px; opacity: .7; }
 #pad { display: none; position: fixed; left: 22px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%;
   border: 2px dashed var(--ink); background: rgb(251 252 252 / .6); touch-action: none; }
 #knob { position: absolute; inset: 34px; border-radius: 50%; background: var(--ink); pointer-events: none; }
 .touch #pad { display: block; }
 .touch #help .keys, .touch #acts kbd { display: none; }
-.touch #acts { left: auto; right: 20px; transform: none; flex-direction: column; }
+.touch #acts { left: auto; right: 20px; flex-flow: column nowrap; }
 html:not(.touch) #help .fingers { display: none; }
 </style>
 </head>
@@ -45,6 +48,8 @@ html:not(.touch) #help .fingers { display: none; }
   <span class="fingers">左の丸で歩く。大きく倒すと走る</span>
   <span class="fingers">画面をなぞると見回せる</span>
   <span>ねこの方を向いてしゃがむと、なでる</span>
+  <span>椅子のそばで「すわる」。歩くと立ち上がる</span>
+  <span>ねこのそばで「だっこ」。抱いたまま歩ける</span>
 </p>
 <div id="pad" role="img" aria-label="歩くためのスティック"><div id="knob"></div></div>
 <button type="button" id="sound">音 オン</button>
@@ -52,6 +57,7 @@ html:not(.touch) #help .fingers { display: none; }
   <button type="button" data-act="wave">手をふる<kbd>1</kbd></button>
   <button type="button" data-act="crouch"><span>しゃがむ</span><kbd>2</kbd></button>
   <button type="button" data-act="bow">おじぎ<kbd>3</kbd></button>
+  <button type="button" data-act="hold"><span>だっこ</span><kbd>4</kbd></button>
 </div>
 <p id="message">読みこみ中…</p>
 <script>
