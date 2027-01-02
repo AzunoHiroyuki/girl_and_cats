@@ -11,6 +11,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #101b38; col
   font: 500 15px/1.5 "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif; }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #stage:active { cursor: grabbing; }
+#veil { position: fixed; inset: 0; background: #0d2c3c; opacity: 0; pointer-events: none; }
 #message { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; pointer-events: none; }
 #message[hidden] { display: none; }
 #help, #message { color: #f4ead2; text-shadow: 0 1px 3px #101b38, 0 0 8px #101b38; }
@@ -21,11 +22,10 @@ kbd { font: inherit; font-weight: 700; }
 #acts button { pointer-events: auto; }
 #acts button { min-height: 48px; padding: 8px 18px; white-space: nowrap; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
   border: 2px solid var(--ink); border-radius: 10px; outline: 2px dashed transparent; outline-offset: -7px; cursor: pointer; touch-action: manipulation; }
-#sound, #light, #sky { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+#sound, #light { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
 #light { top: 70px; }
-#sky { top: 124px; }
 #sound[aria-pressed=false] { background: #c5cfce; border-style: dashed; }
-#sound:focus-visible, #light:focus-visible, #sky:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
+#sound:focus-visible, #light:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
 #acts button:hover { outline-color: #a3b8b7; }
 #acts button:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
 #acts button.on { background: var(--ink); color: var(--paper); outline-color: #a3b8b7; }
@@ -37,13 +37,24 @@ kbd { font: inherit; font-weight: 700; }
   border: 2px dashed var(--ink); background: rgb(251 252 252 / .6); touch-action: none; }
 #knob { position: absolute; inset: 34px; border-radius: 50%; background: var(--ink); pointer-events: none; }
 .touch #pad { display: block; }
+.touch #help { font-size: 13px; line-height: 1.4; }
 .touch #help .keys, .touch #acts kbd { display: none; }
 .touch #acts { left: auto; right: 20px; flex-flow: column nowrap; }
 html:not(.touch) #help .fingers { display: none; }
+#note { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); margin: 0; padding: 8px 20px; white-space: nowrap; font-weight: 700; color: var(--ink); background: #fbf3e2; border: 2px solid var(--ink); border-radius: 10px; opacity: 0; transition: opacity .5s; pointer-events: none; }
+#note.on { opacity: 1; }
+#letter { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); padding: 20px 26px 18px; color: #4b4a42; background: #fffaf0; border: 2px solid var(--ink); border-radius: 12px; outline: 2px dashed #d9c9ad; outline-offset: -9px; }
+#letter[hidden] { display: none; }
+#letter p { margin: 0; font-size: 17px; line-height: 1.9; white-space: pre-line; }
+#letter div { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+#letter button { min-height: 44px; padding: 6px 18px; white-space: nowrap; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+#letter button:focus-visible { outline: 3px solid #e9a79f; outline-offset: 2px; }
+.reading #acts, .reading #pad, .reading #help { visibility: hidden; }
 </style>
 </head>
 <body>
 <canvas id="stage" aria-label="猫耳の子の3D画面"></canvas>
+<div id="veil"></div>
 <p id="help">
   <span class="keys"><kbd>矢印キー</kbd> か <kbd>WASD</kbd> で歩く</span>
   <span class="keys"><kbd>Shift</kbd> もいっしょに押すと走る</span>
@@ -54,17 +65,20 @@ html:not(.touch) #help .fingers { display: none; }
   <span>ねこの方を向いてしゃがむと、なでる</span>
   <span>椅子のそばで「すわる」。歩くと立ち上がる</span>
   <span>ねこのそばで「だっこ」。抱いたまま歩ける</span>
+  <span>小道のらせん階段をおりると、水槽の部屋へ</span>
+  <span>外のポストの手紙は、地下のテーブルで「よむ」</span>
 </p>
 <div id="pad" role="img" aria-label="歩くためのスティック"><div id="knob"></div></div>
 <button type="button" id="sound">音 オン</button>
 <button type="button" id="light" title="灯りを切り替える（L キー）">灯り ぜんぶ</button>
-<button type="button" id="sky" title="空を切り替える（K キー）">空 夜空</button>
 <div id="acts">
   <button type="button" data-act="wave">手をふる<kbd>1</kbd></button>
   <button type="button" data-act="crouch"><span>しゃがむ</span><kbd>2</kbd></button>
   <button type="button" data-act="bow">おじぎ<kbd>3</kbd></button>
   <button type="button" data-act="hold"><span>だっこ</span><kbd>4</kbd></button>
 </div>
+<p id="note" role="status"></p>
+<section id="letter" aria-label="手紙" hidden><p id="words"></p><div><span id="from"></span><button type="button" id="shut">とじる</button></div></section>
 <p id="message">読みこみ中…</p>
 <script>
 {
