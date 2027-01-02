@@ -14,16 +14,18 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #101b38; col
 #message { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; pointer-events: none; }
 #message[hidden] { display: none; }
 #help, #message { color: #f4ead2; text-shadow: 0 1px 3px #101b38, 0 0 8px #101b38; }
-#help { position: fixed; left: 20px; right: 120px; top: 16px; margin: 0; pointer-events: none; }
+#help { position: fixed; left: 20px; right: 140px; top: 16px; margin: 0; pointer-events: none; }
 #help span { display: block; }
 kbd { font: inherit; font-weight: 700; }
 #acts { position: fixed; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; pointer-events: none; }
 #acts button { pointer-events: auto; }
 #acts button { min-height: 48px; padding: 8px 18px; white-space: nowrap; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper);
   border: 2px solid var(--ink); border-radius: 10px; outline: 2px dashed transparent; outline-offset: -7px; cursor: pointer; touch-action: manipulation; }
-#sound { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+#sound, #light, #sky { position: fixed; right: 20px; top: 16px; min-height: 44px; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; cursor: pointer; }
+#light { top: 70px; }
+#sky { top: 124px; }
 #sound[aria-pressed=false] { background: #c5cfce; border-style: dashed; }
-#sound:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
+#sound:focus-visible, #light:focus-visible, #sky:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
 #acts button:hover { outline-color: #a3b8b7; }
 #acts button:focus-visible { outline: 3px solid #f4ead2; outline-offset: 3px; }
 #acts button.on { background: var(--ink); color: var(--paper); outline-color: #a3b8b7; }
@@ -55,6 +57,8 @@ html:not(.touch) #help .fingers { display: none; }
 </p>
 <div id="pad" role="img" aria-label="歩くためのスティック"><div id="knob"></div></div>
 <button type="button" id="sound">音 オン</button>
+<button type="button" id="light" title="灯りを切り替える（L キー）">灯り ぜんぶ</button>
+<button type="button" id="sky" title="空を切り替える（K キー）">空 夜空</button>
 <div id="acts">
   <button type="button" data-act="wave">手をふる<kbd>1</kbd></button>
   <button type="button" data-act="crouch"><span>しゃがむ</span><kbd>2</kbd></button>
